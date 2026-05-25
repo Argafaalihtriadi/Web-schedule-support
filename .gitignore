@@ -1,0 +1,7 @@
+# Mengabaikan berkas konfigurasi sensitif dari pelacakan Git
+.env
+config.js
+
+# Mengabaikan sub-folder zip atau arsip cadangan
+*.zip
+duty-schedule/
