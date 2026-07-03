@@ -20,6 +20,7 @@ Dashboard real-time untuk menampilkan jadwal on-duty tim, diambil langsung dari 
 - 🔄 **Auto-refresh** — data diperbarui otomatis setiap 5 menit
 - 📱 **Responsive** — tampilan optimal di desktop maupun mobile
 - 🎨 **Modern UI** — dark theme dengan animasi halus
+- 💬 **Tombol WhatsApp** — tombol chat langsung ke WhatsApp muncul di kartu karyawan jika nomor telepon tersedia
 
 ---
 
@@ -29,7 +30,7 @@ Dashboard real-time untuk menampilkan jadwal on-duty tim, diambil langsung dari 
 WebScheduleOnDuty/
 ├── index.html            # Halaman utama
 ├── style.css             # Stylesheet (dark theme, responsive)
-├── app.js                # Logika aplikasi (fetch, render, filter, clock)
+├── app.js                # Logika aplikasi (fetch, render, filter, clock, WhatsApp)
 ├── config.js             # ⚠️ Konfigurasi (auto-generated, di-gitignore)
 ├── config.example.js     # Template konfigurasi (aman di-commit)
 ├── inject-config.js      # Script Node.js: generate config.js dari .env
@@ -59,7 +60,11 @@ cd WebScheduleOnDuty
 
 ### 2. Siapkan Google Sheets
 
-Buat Google Sheets baru dengan format header berikut di **baris pertama**:
+Buat Google Sheets baru dengan **dua sheet tab**:
+
+#### Sheet1 — Data Jadwal
+
+Format header di **baris pertama Sheet1**:
 
 | Kolom | Header   | Contoh Isi         | Keterangan                       |
 |-------|----------|--------------------|---------------------------------|
@@ -70,11 +75,27 @@ Buat Google Sheets baru dengan format header berikut di **baris pertama**:
 | E     | `status` | `ON-DUTY`          | ON-DUTY / OFF / LIBUR           |
 | F     | `note`   | `Beda Jam`         | Catatan opsional                |
 
+#### Sheet2 — Kontak WhatsApp *(Opsional)*
+
+Format header di **baris pertama Sheet2**:
+
+| Kolom | Header  | Contoh Isi       | Keterangan                                    |
+|-------|---------|------------------|-----------------------------------------------|
+| A     | `name`  | `John Doe`       | Nama karyawan (harus sama persis dengan Sheet1) |
+| B     | `phone` | `081234567890`   | Nomor telepon (format `08xxx` atau `628xxx`)  |
+
+> 💡 **Tips:** Sheet2 bersifat opsional. Jika tidak ada atau nama tidak cocok, tombol WhatsApp tidak akan muncul di kartu karyawan tersebut.
+
 ### 3. Deploy Google Apps Script
 
 1. Buka Google Sheets → menu **Extensions > Apps Script**
 2. Hapus kode yang ada, paste isi dari [`google-apps-script.js`](google-apps-script.js)
-3. Ganti `SHEET_ID` dan `SHEET_NAME` sesuai milik Anda
+3. Ganti nilai `SHEET_ID`, `SHEET_NAME`, dan `CONTACTS_SHEET_NAME` sesuai milik Anda:
+   ```js
+   const SHEET_ID = "ID_SHEETS_ANDA";       // dari URL Google Sheets
+   const SHEET_NAME = "Sheet1";              // tab jadwal
+   const CONTACTS_SHEET_NAME = "Sheet2";    // tab kontak WhatsApp
+   ```
 4. Klik **Deploy > New deployment**
 5. Pilih type: **Web App**
 6. Execute as: **Me**, Who has access: **Anyone**
@@ -146,12 +167,53 @@ netlify deploy --prod
 
 ## ⚙️ Konfigurasi
 
-| Variable         | Keterangan                        | Default                        |
-|------------------|-----------------------------------|--------------------------------|
-| `SHEET_API_URL`  | URL Google Apps Script Web App    | *(wajib diisi)*                |
-| `TEAM_NAME`      | Nama tim di header                | `Dc Support Team`             |
-| `PAGE_TITLE`     | Judul tab browser                 | `Dc Support Team On-Duty`     |
-| `REFRESH_INTERVAL` | Interval auto-refresh (ms)     | `300000` (5 menit)            |
+| Variable           | Keterangan                        | Default                        |
+|--------------------|-----------------------------------|--------------------------------|
+| `SHEET_API_URL`    | URL Google Apps Script Web App    | *(wajib diisi)*                |
+| `TEAM_NAME`        | Nama tim di header                | `Dc Support Team`             |
+| `PAGE_TITLE`       | Judul tab browser                 | `Dc Support Team On-Duty`     |
+| `REFRESH_INTERVAL` | Interval auto-refresh (ms)        | `300000` (5 menit)            |
+
+---
+
+## 💬 Fitur WhatsApp
+
+Tombol WhatsApp akan muncul di pojok kanan bawah setiap kartu karyawan, **hanya jika nomor telepon tersedia** di Sheet2.
+
+### Cara Kerja
+
+```
+Google Sheets Sheet2 (Kontak)
+    [name, phone]
+          │
+          ▼
+    Apps Script (doGet)
+    → Baca Sheet1 (jadwal) + Sheet2 (kontak)
+    → Gabungkan data berdasarkan nama
+    → Kembalikan JSON dengan field `phone`
+          │
+          ▼
+    Dashboard (Browser)
+    → Jika emp.phone ada → tampilkan tombol WA
+    → Klik tombol → buka wa.me/628xxx di tab baru
+```
+
+### Format Nomor Telepon
+
+Nomor akan dinormalisasi secara otomatis:
+
+| Input di Sheet2    | Dikirim ke wa.me |
+|--------------------|-----------------|
+| `081234567890`     | `6281234567890` |
+| `6281234567890`    | `6281234567890` |
+| `+6281234567890`   | `6281234567890` |
+
+### Endpoint Tambahan Apps Script
+
+```
+GET {SHEET_API_URL}                → Data jadwal + nomor telepon (default)
+GET {SHEET_API_URL}?action=contacts → Hanya data kontak saja
+```
 
 ---
 
@@ -162,9 +224,9 @@ Google Sheets  ──►  Apps Script (Web App)  ──►  Dashboard (Browser)
     [Data]              [API JSON]               [Render Cards]
 ```
 
-1. **Google Sheets** menyimpan data jadwal shift karyawan
-2. **Google Apps Script** membaca sheet, memfilter berdasarkan tanggal hari ini (GMT+7), dan mengembalikan data sebagai JSON
-3. **Dashboard** mengambil data via `fetch()`, menghitung status shift secara real-time berdasarkan jam saat ini, dan merender kartu karyawan
+1. **Google Sheets** menyimpan data jadwal shift (Sheet1) dan kontak WhatsApp (Sheet2)
+2. **Google Apps Script** membaca Sheet1, memfilter berdasarkan tanggal hari ini (GMT+7), menggabungkan nomor telepon dari Sheet2, lalu mengembalikan data sebagai JSON
+3. **Dashboard** mengambil data via `fetch()`, menghitung status shift secara real-time berdasarkan jam saat ini, dan merender kartu karyawan beserta tombol WhatsApp
 4. Setiap **1 menit**, status ON-DUTY/OFF dievaluasi ulang otomatis tanpa perlu refresh manual
 5. Setiap **5 menit**, data di-fetch ulang dari Google Sheets
 

@@ -451,6 +451,45 @@ body {
   background: #fde68a;
 }
 
+/* ===== CARD FOOTER ===== */
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* ===== WHATSAPP BUTTON ===== */
+.btn-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #25D366;
+  color: #fff;
+  text-decoration: none;
+  transition: all .25s ease;
+  box-shadow: 0 2px 8px rgba(37, 211, 102, .25);
+  flex-shrink: 0;
+}
+
+.btn-whatsapp:hover {
+  background: #128C7E;
+  transform: scale(1.12);
+  box-shadow: 0 4px 16px rgba(37, 211, 102, .4);
+}
+
+.btn-whatsapp:active {
+  transform: scale(0.95);
+}
+
+.btn-whatsapp svg {
+  width: 20px;
+  height: 20px;
+}
+
 /* ===== LOADING / ERROR ===== */
 .loading-state,
 .error-state {

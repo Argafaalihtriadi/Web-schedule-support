@@ -1,6 +1,6 @@
 [build]
   command = "node inject-config.js"
-  publish = "."
+  publish = "WebScheduleOnDuty"
 
 [[headers]]
   for = "/*"
