@@ -245,4 +245,4 @@ Gunakan `.env.example` dan `config.example.js` sebagai referensi.
 
 ## 📝 Lisensi
 
-Proyek ini dibuat untuk keperluan internal tim. Silakan sesuaikan dengan kebutuhan Anda.
+Proyek ini dibuat untuk keperluan internal tim. Silakan sesuaikan dengan kebutuhan Anda dengan baik.
