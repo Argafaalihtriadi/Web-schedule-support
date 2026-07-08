@@ -1,3 +1,6 @@
 {
-    "version": 2
+    "version": 2,
+    "buildCommand": "node inject-config.js",
+    "outputDirectory": ".",
+    "installCommand": "echo no-install"
 }
