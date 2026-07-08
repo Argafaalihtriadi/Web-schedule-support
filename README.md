@@ -7,6 +7,7 @@ Dashboard real-time untuk menampilkan jadwal on-duty tim, diambil langsung dari 
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=black)
 ![Google Sheets](https://img.shields.io/badge/Google%20Sheets-34A853?style=flat&logo=google-sheets&logoColor=white)
 ![Netlify](https://img.shields.io/badge/Netlify-00C7B7?style=flat&logo=netlify&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat&logo=vercel&logoColor=white)
 
 ---
 
@@ -21,6 +22,8 @@ Dashboard real-time untuk menampilkan jadwal on-duty tim, diambil langsung dari 
 - 📱 **Responsive** — tampilan optimal di desktop maupun mobile
 - 🎨 **Modern UI** — dark theme dengan animasi halus
 - 💬 **Tombol WhatsApp** — tombol chat langsung ke WhatsApp muncul di kartu karyawan jika nomor telepon tersedia
+- 🎭 **Mode Demo** — menampilkan data dummy otomatis jika `SHEET_API_URL` belum dikonfigurasi
+- ☁️ **Multi-platform deploy** — mendukung Netlify dan Vercel
 
 ---
 
@@ -38,6 +41,7 @@ WebScheduleOnDuty/
 ├── .env                  # ⚠️ Environment variables lokal (di-gitignore)
 ├── .env.example          # Template environment variables
 ├── netlify.toml          # Konfigurasi deployment Netlify
+├── vercel.json           # Konfigurasi deployment Vercel
 └── .gitignore
 ```
 
@@ -49,12 +53,12 @@ WebScheduleOnDuty/
 
 - [Node.js](https://nodejs.org/) (untuk generate `config.js`)
 - Akun Google dengan akses ke Google Sheets
-- *(Opsional)* Akun [Netlify](https://www.netlify.com/) untuk hosting
+- *(Opsional)* Akun [Netlify](https://www.netlify.com/) atau [Vercel](https://vercel.com/) untuk hosting
 
 ### 1. Clone Repository
 
 ```bash
-git clone https://github.com/username/WebScheduleOnDuty.git
+git clone https://github.com/Argafaalihtriadi/Web-schedule-support.git
 cd WebScheduleOnDuty
 ```
 
@@ -74,6 +78,8 @@ Format header di **baris pertama Sheet1**:
 | D     | `time`   | `08:00 - 17:00`    | Jam kerja                       |
 | E     | `status` | `ON-DUTY`          | ON-DUTY / OFF / LIBUR           |
 | F     | `note`   | `Beda Jam`         | Catatan opsional                |
+
+> 💡 **Format Tanggal Fleksibel:** Apps Script mendukung berbagai format tanggal pada Kolom A — baik sel bertipe Date maupun String dengan pemisah `/`, `-`, atau `.`, dalam urutan DD/MM/YYYY maupun YYYY-MM-DD.
 
 #### Sheet2 — Kontak WhatsApp *(Opsional)*
 
@@ -134,6 +140,8 @@ Buka `index.html` di browser, atau gunakan local server seperti:
 - **VS Code Live Server** — klik kanan `index.html` > *Open with Live Server*
 - **Python** — `python -m http.server 8080`
 
+> 🎭 **Mode Demo:** Jika `SHEET_API_URL` masih berisi placeholder `YOUR_SCRIPT_ID_HERE`, dashboard akan otomatis menampilkan data karyawan dummy untuk keperluan preview tampilan — tanpa perlu koneksi ke Google Sheets.
+
 ---
 
 ## ☁️ Deploy ke Netlify
@@ -162,6 +170,38 @@ netlify login
 # Deploy
 netlify deploy --prod
 ```
+
+---
+
+## ▲ Deploy ke Vercel
+
+Proyek ini juga mendukung deployment ke **Vercel** melalui [`vercel.json`](vercel.json).
+
+### Melalui Git (Recommended)
+
+1. Push repository ke GitHub
+2. Login ke [Vercel](https://vercel.com/)
+3. Klik **"Add New Project"** dan import repository Anda
+4. Set **Environment Variables** di Vercel:
+   - `SHEET_API_URL` = URL Apps Script deployment Anda
+   - `TEAM_NAME` = Nama tim
+   - `PAGE_TITLE` = Judul halaman
+5. Klik **Deploy** — Vercel otomatis menjalankan `node inject-config.js` saat build
+
+### Melalui Vercel CLI
+
+```bash
+# Install Vercel CLI
+npm install -g vercel
+
+# Login
+vercel login
+
+# Deploy
+vercel --prod
+```
+
+> ℹ️ Konfigurasi [`vercel.json`](vercel.json) sudah mengatur `buildCommand: "node inject-config.js"` dan `outputDirectory: "."` secara otomatis.
 
 ---
 
@@ -200,7 +240,7 @@ Google Sheets Sheet2 (Kontak)
 
 ### Format Nomor Telepon
 
-Nomor akan dinormalisasi secara otomatis:
+Nomor akan dinormalisasi secara otomatis (baik di sisi Apps Script maupun di browser):
 
 | Input di Sheet2    | Dikirim ke wa.me |
 |--------------------|-----------------|
@@ -240,6 +280,25 @@ File-file berikut **tidak di-track oleh Git** karena mengandung data sensitif:
 - `config.js` — di-generate dari `.env`
 
 Gunakan `.env.example` dan `config.example.js` sebagai referensi.
+
+---
+
+## 📝 Changelog
+
+### v1.2.0 — Juli 2026
+- ▲ Tambah dukungan **deploy ke Vercel** via `vercel.json`
+- 🎭 Tambah **Mode Demo** otomatis (data dummy tampil jika URL belum dikonfigurasi)
+- 🛠️ `inject-config.js` diperkuat: baca `.env` lokal maupun Environment Variables platform (Netlify/Vercel)
+- 📅 `google-apps-script.js`: parser tanggal lebih tangguh — mendukung format sel Date & String dengan berbagai pemisah
+- 🧹 Normalisasi nomor telepon juga dilakukan di sisi browser (tidak hanya Apps Script)
+
+### v1.1.0
+- 💬 Tambah fitur **tombol WhatsApp** di kartu karyawan
+- 📋 Tambah Sheet2 sebagai sumber data kontak
+- 🌙 Perbaikan logika **shift lintas tengah malam**
+
+### v1.0.0
+- 🎉 Rilis awal — dashboard on-duty real-time dengan Google Sheets
 
 ---
 
